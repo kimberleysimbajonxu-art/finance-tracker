@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kim's 🇦🇺 Visa Money Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink:    #FF6B9D;
+    --yellow:  #FFD93D;
+    --teal:    #4ECDC4;
+    --purple:  #A78BFA;
+    --orange:  #FF9A3C;
+    --green:   #6BCB77;
+    --red:     #FF6B6B;
+    --navy:    #0D1B2A;
+    --dark:    #1A1A2E;
+    --card:    #FFFFFF;
+    --bg:      #F7F3FF;
+    --text:    #1A1A2E;
+    --muted:   #7C7C9A;
+    --border:  rgba(0,0,0,0.07);
+    --shadow:  0 4px 24px rgba(0,0,0,0.08);
+    --shadow-hover: 0 8px 40px rgba(0,0,0,0.14);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html { font-size: 16px; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    background-image:
+      radial-gradient(circle at 10% 20%, rgba(255,107,157,0.12) 0%, transparent 50%),
+      radial-gradient(circle at 90% 80%, rgba(78,205,196,0.12) 0%, transparent 50%),
+      radial-gradient(circle at 50% 50%, rgba(167,139,250,0.08) 0%, transparent 60%);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--dark);
+    padding: 16px 20px;
+    padding-top: calc(16px + env(safe-area-inset-top));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+  }
+  .header-left h1 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.3px;
+    line-height: 1.2;
+  }
+  .header-left h1 span { color: var(--yellow); }
+  .header-left p { color: rgba(255,255,255,0.45); font-size: 0.7rem; margin-top: 2px; }
+  .header-badge {
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    color: white;
+    padding: 6px 12px;
+    border-radius: 100px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-left: 12px;
+  }
+
+  /* ── MAIN LAYOUT ── */
+  .main { max-width: 700px; margin: 0 auto; padding: 20px 16px 100px; }
+
+  /* ── SECTION TITLES ── */
+  .section-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title .pill {
+    font-size: 0.65rem;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 100px;
+    background: var(--yellow);
+    color: var(--dark);
+    letter-spacing: 0.5px;
+  }
+
+  /* ── STAT CARDS ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 18px 16px;
+    box-shadow: var(--shadow);
+    border: 1.5px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    active: none;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    border-radius: 18px 18px 0 0;
+  }
+  .stat-card.pink::before   { background: var(--pink); }
+  .stat-card.teal::before   { background: var(--teal); }
+  .stat-card.yellow::before { background: var(--yellow); }
+  .stat-card.purple::before { background: var(--purple); }
+  .stat-card.green::before  { background: var(--green); }
+  .stat-card.orange::before { background: var(--orange); }
+  .stat-card-icon { font-size: 1.4rem; margin-bottom: 8px; }
+  .stat-card-label { font-size: 0.65rem; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 5px; }
+  .stat-card-value { font-family: 'Outfit', sans-serif; font-size: 1.35rem; font-weight: 700; color: var(--text); line-height: 1; }
+  .stat-card-value.big { font-size: 1.5rem; }
+  .stat-card-sub { font-size: 0.7rem; color: var(--muted); margin-top: 5px; }
+  .stat-card-sub.good { color: var(--green); font-weight: 600; }
+  .stat-card-sub.warn { color: var(--orange); font-weight: 600; }
+
+  /* ── PROGRESS BAR ── */
+  .progress-wrap { margin-bottom: 20px; }
+  .progress-card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    border: 1.5px solid var(--border);
+  }
+  .progress-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; gap: 12px; }
+  .progress-header-left h3 { font-family: 'Outfit', sans-serif; font-size: 0.92rem; font-weight: 700; }
+  .progress-header-left p { font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
+  .progress-pct { font-family: 'Outfit', sans-serif; font-size: 1.8rem; font-weight: 700; color: var(--pink); flex-shrink: 0; }
+  .progress-track {
+    background: #F0EEF8;
+    border-radius: 100px;
+    height: 14px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 100px;
+    background: linear-gradient(90deg, var(--pink), var(--purple), var(--teal));
+    background-size: 200% 100%;
+    animation: shimmer 2s linear infinite;
+    transition: width 0.8s cubic-bezier(.4,0,.2,1);
+  }
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+  .progress-markers {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.65rem;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .progress-markers .target { color: var(--purple); font-weight: 700; }
+
+  /* ── SCROLLABLE TABLES ── */
+  .table-card {
+    background: var(--card);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    border: 1.5px solid var(--border);
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .table-card-header {
+    padding: 16px 18px;
+    border-bottom: 1.5px solid var(--border);
+    background: linear-gradient(135deg, #1A1A2E, #2D2D52);
+  }
+  .table-card-header h3 { font-family: 'Outfit', sans-serif; font-weight: 700; color: #fff; font-size: 0.88rem; }
+  .table-card-header p { color: rgba(255,255,255,0.45); font-size: 0.7rem; margin-top: 3px; }
+  table { width: 100%; border-collapse: collapse; min-width: 480px; }
+  thead tr { background: #F9F7FF; }
+  thead th {
+    padding: 10px 14px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+    text-align: left;
+    border-bottom: 1.5px solid var(--border);
+    white-space: nowrap;
+  }
+  thead th:not(:first-child) { text-align: right; }
+  tbody tr { border-bottom: 1px solid var(--border); }
+  tbody tr:last-child { border-bottom: none; }
+  tbody td { padding: 12px 14px; font-size: 0.82rem; }
+  tbody td:not(:first-child) { text-align: right; font-family: 'Outfit', sans-serif; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+  .period-cell { display: flex; align-items: center; gap: 8px; }
+  .period-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .period-name { font-weight: 500; font-size: 0.82rem; white-space: nowrap; }
+  .period-type { font-size: 0.68rem; color: var(--muted); margin-top: 1px; }
+  .amount-green { color: var(--green); }
+  .amount-red   { color: var(--red); }
+  .amount-blue  { color: var(--purple); }
+  .amount-teal  { color: var(--teal); }
+  .tfoot-row td {
+    background: var(--dark);
+    color: #fff;
+    padding: 13px 14px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .tfoot-row td:not(:first-child) { text-align: right; }
+
+  /* ── ADB MONTH CARDS ── */
+  .adb-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .adb-card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 14px 10px;
+    box-shadow: var(--shadow);
+    border: 1.5px solid var(--border);
+    text-align: center;
+  }
+  .adb-month { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-bottom: 6px; }
+  .adb-value { font-family: 'Outfit', sans-serif; font-size: 0.9rem; font-weight: 700; margin-bottom: 6px; }
+  .adb-bar-wrap { background: #F0EEF8; border-radius: 100px; height: 5px; overflow: hidden; }
+  .adb-bar { height: 100%; border-radius: 100px; }
+  .adb-card.weak  .adb-value { color: var(--orange); }
+  .adb-card.ok    .adb-value { color: #C49A00; }
+  .adb-card.good  .adb-value { color: var(--teal); }
+  .adb-card.great .adb-value { color: var(--green); }
+  .adb-card.weak  .adb-bar   { background: var(--orange); }
+  .adb-card.ok    .adb-bar   { background: var(--yellow); }
+  .adb-card.good  .adb-bar   { background: var(--teal); }
+  .adb-card.great .adb-bar   { background: var(--green); }
+
+  /* ── ADD ENTRY FORM ── */
+  .form-card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    border: 1.5px solid var(--border);
+    margin-bottom: 20px;
+  }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-group { display: flex; flex-direction: column; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-group label { display: block; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-bottom: 6px; }
+  .form-group input, .form-group select {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1.5px solid #E8E4F5;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    color: var(--text);
+    background: #FAFAFE;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  .form-group input:focus, .form-group select:focus {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 3px rgba(167,139,250,0.15);
+  }
+  .btn-add {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    color: white;
+    border: none;
+    padding: 15px 22px;
+    border-radius: 14px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 15px rgba(255,107,157,0.3);
+  }
+  .btn-add:active { transform: scale(0.98); }
+
+  /* ── ENTRIES LOG ── */
+  .log-card {
+    background: var(--card);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    border: 1.5px solid var(--border);
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .log-header {
+    padding: 16px 18px;
+    border-bottom: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .log-header h3 { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 0.9rem; }
+  .log-empty { padding: 40px 20px; text-align: center; color: var(--muted); font-size: 0.88rem; }
+  .log-empty .log-empty-icon { font-size: 2.2rem; margin-bottom: 10px; }
+  .log-entry {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    animation: fadeIn 0.3s ease;
+    gap: 8px;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+  .log-entry:last-child { border-bottom: none; }
+  .log-entry-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+  .log-entry-icon {
+    width: 40px; height: 40px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; flex-shrink: 0;
+  }
+  .log-entry-icon.income  { background: #DCFCE7; }
+  .log-entry-icon.expense { background: #FEE2E2; }
+  .log-entry-name { font-weight: 500; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .log-entry-meta { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+  .log-entry-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .log-entry-amount { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 0.92rem; white-space: nowrap; }
+  .log-entry-amount.income  { color: var(--green); }
+  .log-entry-amount.expense { color: var(--red); }
+  .btn-delete {
+    background: none; border: none; cursor: pointer; color: #CCC;
+    font-size: 1rem; padding: 6px 10px; border-radius: 8px;
+    transition: color 0.15s, background 0.15s;
+    min-width: 36px; min-height: 36px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .btn-delete:active { color: var(--red); background: #FEE2E2; }
+
+  /* ── VISA GOAL BOX ── */
+  .goal-box {
+    background: linear-gradient(135deg, var(--dark), #2D1B69);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 8px 32px rgba(13,27,42,0.3);
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .goal-box::after {
+    content: '🇦🇺';
+    position: absolute;
+    right: 16px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 4rem;
+    opacity: 0.07;
+    pointer-events: none;
+  }
+  .goal-top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .goal-flag { font-size: 2rem; flex-shrink: 0; }
+  .goal-text h3 { font-family: 'Outfit', sans-serif; font-size: 0.95rem; font-weight: 700; color: #fff; margin-bottom: 4px; }
+  .goal-text p  { color: rgba(255,255,255,0.5); font-size: 0.75rem; line-height: 1.5; }
+  .goal-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .goal-metric { text-align: center; background: rgba(255,255,255,0.07); border-radius: 12px; padding: 10px 8px; }
+  .goal-metric-val { font-family: 'Outfit', sans-serif; font-size: 1.1rem; font-weight: 700; color: var(--yellow); }
+  .goal-metric-label { font-size: 0.6rem; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 3px; }
+
+  /* ── TABS — bottom nav on mobile ── */
+  .tabs {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    z-index: 200;
+    background: var(--card);
+    border-top: 1.5px solid var(--border);
+    display: flex;
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+  }
+  .tab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 8px 4px;
+    border-radius: 12px;
+    font-size: 0.6rem;
+    font-weight: 600;
+    font-family: 'Outfit', sans-serif;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: var(--muted);
+    transition: all 0.2s;
+    min-height: 52px;
+  }
+  .tab-icon { font-size: 1.3rem; line-height: 1; }
+  .tab.active { background: #F0ECFF; color: var(--purple); }
+  .tab:active { background: #F0ECFF; }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+    z-index: 999;
+    background: var(--dark); color: white; padding: 12px 20px;
+    border-radius: 100px; font-size: 0.85rem; font-weight: 500;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(.4,0,.2,1);
+    display: flex; align-items: center; gap: 8px;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast-icon { font-size: 1rem; }
+
+  .chip {
+    display: inline-flex; align-items: center;
+    padding: 2px 8px; border-radius: 100px; font-size: 0.65rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .chip.income  { background: #DCFCE7; color: #16A34A; }
+  .chip.expense { background: #FEE2E2; color: #DC2626; }
+
+  /* ── DESKTOP overrides ── */
+  @media (min-width: 700px) {
+    .main { padding: 32px 24px 80px; }
+    .header { padding: 22px 40px; }
+    .header-left h1 { font-size: 1.4rem; }
+    .stats-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .adb-grid { grid-template-columns: repeat(6, 1fr); }
+    .form-grid { grid-template-columns: 1fr 1fr 1fr 1fr; }
+    .btn-add { grid-column: auto; width: auto; }
+    .tabs {
+      position: sticky; top: 68px; bottom: auto;
+      border-top: none; border-bottom: 1.5px solid var(--border);
+      padding: 12px 0; background: transparent;
+      box-shadow: none; gap: 8px; flex-wrap: wrap;
+    }
+    .tab {
+      flex: none; flex-direction: row; gap: 6px;
+      padding: 8px 18px; min-height: auto;
+      font-size: 0.82rem; border: 2px solid transparent;
+      border-radius: 100px; background: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      color: var(--muted);
+    }
+    .tab-icon { font-size: 1rem; }
+    .tab.active { background: var(--dark); color: white; border-color: var(--dark); }
+    .goal-box { padding: 28px; }
+    .goal-top { margin-bottom: 0; }
+    .goal-box { display: flex; align-items: center; gap: 24px; }
+    .goal-metrics { grid-template-columns: repeat(3, 1fr); margin-left: auto; flex-shrink: 0; width: 340px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>Kim's <span>Money Glow-Up</span> Tracker 💸</h1>
+    <p>AU Visa Financial Plan — May to November 2026</p>
+  </div>
+  <div class="header-badge">🇦🇺 Apply: 1st Week Nov</div>
+</div>
+
+<div class="main">
+
+  <!-- VISA GOAL BOX -->
+  <div class="goal-box">
+    <div class="goal-top">
+      <div class="goal-flag">✈️</div>
+      <div class="goal-text">
+        <h3>Australia Trip — Dec 21, 2026</h3>
+        <p>Apply 1st week of November. Biometrics in Manila on Nov 10 🎵</p>
+      </div>
+    </div>
+    <div class="goal-metrics">
+      <div class="goal-metric">
+        <div class="goal-metric-val" id="gm-balance">₱312K</div>
+        <div class="goal-metric-label">Projected</div>
+      </div>
+      <div class="goal-metric">
+        <div class="goal-metric-val">₱159K</div>
+        <div class="goal-metric-label">6-Mo ADB</div>
+      </div>
+      <div class="goal-metric">
+        <div class="goal-metric-val">Nov 1–7</div>
+        <div class="goal-metric-label">Apply By</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('dashboard', this)"><span class="tab-icon">📊</span>Dashboard</div>
+    <div class="tab" onclick="switchTab('log', this)"><span class="tab-icon">📝</span>Log</div>
+    <div class="tab" onclick="switchTab('paychecks', this)"><span class="tab-icon">💰</span>Paychecks</div>
+    <div class="tab" onclick="switchTab('adb', this)"><span class="tab-icon">📈</span>ADB</div>
+  </div>
+
+  <!-- ── TAB: DASHBOARD ── -->
+  <div class="tab-content active" id="tab-dashboard">
+
+    <!-- STAT CARDS -->
+    <div class="stats-grid">
+      <div class="stat-card pink">
+        <div class="stat-card-icon">💰</div>
+        <div class="stat-card-label">Current Balance</div>
+        <div class="stat-card-value big" id="stat-balance">₱36,008</div>
+        <div class="stat-card-sub" id="stat-balance-sub">Starting balance</div>
+      </div>
+      <div class="stat-card teal">
+        <div class="stat-card-icon">📥</div>
+        <div class="stat-card-label">Total Income (Logged)</div>
+        <div class="stat-card-value" id="stat-income">₱0</div>
+        <div class="stat-card-sub" id="stat-income-sub">across all entries</div>
+      </div>
+      <div class="stat-card yellow">
+        <div class="stat-card-icon">📤</div>
+        <div class="stat-card-label">Total Expenses (Logged)</div>
+        <div class="stat-card-value" id="stat-expense">₱0</div>
+        <div class="stat-card-sub" id="stat-expense-sub">across all entries</div>
+      </div>
+      <div class="stat-card purple">
+        <div class="stat-card-icon">🎯</div>
+        <div class="stat-card-label">To Target (₱200K)</div>
+        <div class="stat-card-value" id="stat-to-target">₱170,000</div>
+        <div class="stat-card-sub warn" id="stat-target-sub">₱200K target</div>
+      </div>
+    </div>
+
+    <!-- PROGRESS -->
+    <div class="progress-wrap">
+      <div class="progress-card">
+        <div class="progress-header">
+          <div class="progress-header-left">
+            <h3>Savings Progress to ₱200,000 Target</h3>
+            <p>Starting from ₱36,007.65 — every paycheck counts!</p>
+          </div>
+          <div class="progress-pct" id="progress-pct">15%</div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill" style="width: 15%"></div>
+        </div>
+        <div class="progress-markers">
+          <span>₱0</span>
+          <span>₱50K</span>
+          <span>₱100K</span>
+          <span>₱150K</span>
+          <span class="target">₱200K 🎯</span>
+          <span>₱312K</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECENT ENTRIES -->
+    <div class="section-title">Recent Transactions <span class="pill">LIVE</span></div>
+    <div class="log-card">
+      <div class="log-header">
+        <h3>Transaction Log</h3>
+        <span style="font-size:0.78rem;color:var(--muted)" id="entry-count">0 entries</span>
+      </div>
+      <div id="recent-entries-list">
+        <div class="log-empty">
+          <div class="log-empty-icon">🐾</div>
+          <div>No transactions yet!<br><span style="color:var(--muted);font-size:0.8rem">Go to "Log Transactions" to add your first entry</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── TAB: LOG ── -->
+  <div class="tab-content" id="tab-log">
+    <div class="section-title">Add Transaction <span class="pill">NEW</span></div>
+    <div class="form-card">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="entry-date">
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <input type="text" id="entry-desc" placeholder="e.g. Will payment, Globe bill">
+        </div>
+        <div class="form-group">
+          <label>Type</label>
+          <select id="entry-type">
+            <option value="income">💚 Income</option>
+            <option value="expense">❤️ Expense</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Amount (₱)</label>
+          <input type="number" id="entry-amount" placeholder="e.g. 50000">
+        </div>
+        <div class="form-group">
+          <label>&nbsp;</label>
+          <button class="btn-add" onclick="addEntry()">+ Add</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">All Transactions</div>
+    <div class="log-card">
+      <div class="log-header">
+        <h3>Full Transaction History</h3>
+        <span style="font-size:0.78rem;color:var(--muted)" id="entry-count-2">0 entries</span>
+      </div>
+      <div id="all-entries-list">
+        <div class="log-empty">
+          <div class="log-empty-icon">📋</div>
+          <div>No transactions yet. Add your first one above!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB: PAYCHECKS ── -->
+  <div class="tab-content" id="tab-paychecks">
+    <div class="section-title">Paycheck Plan <span class="pill">8 PAYCHECKS</span></div>
+    <div class="table-card">
+      <div class="table-card-header">
+        <div>
+          <h3>Jul 15 → Oct 30, 2026 — All 8 Paychecks</h3>
+          <p>₱10,000 buffer deducted per paycheck before saving</p>
+        </div>
+      </div>
+      <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Paycheck Period</th>
+            <th>Net Income</th>
+            <th>Buffer</th>
+            <th>Saved</th>
+            <th>Running Balance</th>
+          </tr>
+        </thead>
+        <tbody id="paycheck-tbody"></tbody>
+        <tfoot>
+          <tr class="tfoot-row">
+            <td>📌 Projected Balance at Application (1st week Nov)</td>
+            <td></td><td></td><td></td>
+            <td id="tfoot-balance">₱312,444</td>
+          </tr>
+        </tfoot>
+      </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB: ADB ── -->
+  <div class="tab-content" id="tab-adb">
+    <div class="section-title">Average Daily Balance <span class="pill">MAY–OCT</span></div>
+
+    <div class="stats-grid" style="grid-template-columns: repeat(3,1fr);">
+      <div class="stat-card green">
+        <div class="stat-card-icon">📊</div>
+        <div class="stat-card-label">6-Month Overall ADB</div>
+        <div class="stat-card-value big">₱159,645</div>
+        <div class="stat-card-sub good">Well above ₱70K minimum ✓</div>
+      </div>
+      <div class="stat-card teal">
+        <div class="stat-card-icon">📅</div>
+        <div class="stat-card-label">Statement Period</div>
+        <div class="stat-card-value">May–Oct 2026</div>
+        <div class="stat-card-sub">6 months for AU visa</div>
+      </div>
+      <div class="stat-card purple">
+        <div class="stat-card-icon">🏦</div>
+        <div class="stat-card-label">Bank Cert. Date</div>
+        <div class="stat-card-value">1st week Nov</div>
+        <div class="stat-card-sub good">Right after Oct 30 paycheck ✓</div>
+      </div>
+    </div>
+
+    <div class="section-title" style="margin-top:8px">Month-by-Month ADB Breakdown</div>
+    <div class="adb-grid" id="adb-grid"></div>
+
+    <div class="table-card">
+      <div class="table-card-header">
+        <div>
+          <h3>ADB Breakdown — What the Bank Statement Will Show</h3>
+          <p>Based on projected paycheck schedule</p>
+        </div>
+      </div>
+      <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Month</th>
+            <th>Opening Balance</th>
+            <th>Closing Balance</th>
+            <th>Est. ADB</th>
+            <th>Officer Assessment</th>
+          </tr>
+        </thead>
+        <tbody id="adb-tbody"></tbody>
+        <tfoot>
+          <tr class="tfoot-row">
+            <td>6-Month Average (May–Oct)</td>
+            <td></td><td></td>
+            <td>₱159,645</td>
+            <td>🏆 Strong Application</td>
+          </tr>
+        </tfoot>
+      </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+</div>
+<div class="toast" id="toast">
+  <span class="toast-icon">✅</span>
+  <span id="toast-msg">Entry added!</span>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const STARTING_BALANCE = 36008;
+const TARGET = 200000;
+let entries = JSON.parse(localStorage.getItem('kim_entries') || '[]');
+
+// Aug 2026 onwards: car goes from 25,640 → 29,631 (+3,991 diff)
+// 30th paycheck nets are reduced by 3,991 from Aug onwards
+const PAYCHECKS = [
+  { period: 'Jul 15', label: 'July — 15th',       net: 71751, type: '15th', color: '#FF6B9D' },
+  { period: 'Jul 30', label: 'July — 30th',        net: 15860, type: '30th', color: '#A78BFA' },
+  { period: 'Aug 15', label: 'August — 15th',      net: 75751, type: '15th', color: '#4ECDC4' },
+  { period: 'Aug 30', label: 'August — 30th',      net: 11869, type: '30th', color: '#FFD93D', note: 'Car ₱29,631' },
+  { period: 'Sep 15', label: 'September — 15th',   net: 75751, type: '15th', color: '#6BCB77' },
+  { period: 'Sep 30', label: 'September — 30th',   net: 11869, type: '30th', color: '#FF9A3C', note: 'Car ₱29,631' },
+  { period: 'Oct 15', label: 'October — 15th',     net: 75751, type: '15th', color: '#FF6B9D' },
+  { period: 'Oct 30', label: 'October — 30th',     net: 11869, type: '30th', color: '#A78BFA', note: 'Car ₱29,631' },
+];
+const BUFFER = 10000;
+
+const ADB_DATA = [
+  { month: 'May', open: 36008, close: 51008,  adb: 39653,  tier: 'weak'  },
+  { month: 'Jun', open: 51008,    close: 74334,  adb: 60519,  tier: 'ok'    },
+  { month: 'Jul', open: 74334,    close: 141945, adb: 108575, tier: 'good'  },
+  { month: 'Aug', open: 141945,   close: 213556, adb: 178380, tier: 'great' },
+  { month: 'Sep', open: 213556,   close: 285167, adb: 248818, tier: 'great' },
+  { month: 'Oct', open: 285167,   close: 356778, adb: 321602, tier: 'great' },
+];
+
+
+const ADB_LABELS = {
+  weak:  '⚠️ Building',
+  ok:    '🔶 Acceptable',
+  good:  '✅ Good',
+  great: '🏆 Excellent',
+};
+const ADB_COLORS = { weak: '#FF9A3C', ok: '#FFD93D', good: '#4ECDC4', great: '#6BCB77' };
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function fmt(n) {
+  return '₱' + Math.round(n).toLocaleString('en-PH');
+}
+function save() {
+  localStorage.setItem('kim_entries', JSON.stringify(entries));
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── TAB SWITCHING ─────────────────────────────────────────────────────────────
+function switchTab(tab, el) {
+  document.querySelectorAll('.tab').forEach(e => e.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(e => e.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── ADD ENTRY ─────────────────────────────────────────────────────────────────
+function addEntry() {
+  const date   = document.getElementById('entry-date').value;
+  const desc   = document.getElementById('entry-desc').value.trim();
+  const type   = document.getElementById('entry-type').value;
+  const amount = parseFloat(document.getElementById('entry-amount').value);
+  if (!date || !desc || !amount || amount <= 0) {
+    showToast('⚠️ Please fill in all fields!'); return;
+  }
+  entries.unshift({ id: Date.now(), date, desc, type, amount });
+  save(); renderAll();
+  document.getElementById('entry-desc').value   = '';
+  document.getElementById('entry-amount').value = '';
+  showToast(type === 'income' ? '💚 Income added!' : '❤️ Expense logged!');
+}
+
+function deleteEntry(id) {
+  entries = entries.filter(e => e.id !== id);
+  save(); renderAll();
+  showToast('🗑️ Entry removed');
+}
+
+// ── RENDER ENTRIES ────────────────────────────────────────────────────────────
+function renderEntryList(containerId, limit) {
+  const container = document.getElementById(containerId);
+  const list = limit ? entries.slice(0, limit) : entries;
+  if (!list.length) {
+    container.innerHTML = `<div class="log-empty"><div class="log-empty-icon">🐾</div><div>No transactions yet!</div></div>`;
+    return;
+  }
+  container.innerHTML = list.map(e => `
+    <div class="log-entry">
+      <div class="log-entry-left">
+        <div class="log-entry-icon ${e.type}">${e.type === 'income' ? '💚' : '❤️'}</div>
+        <div>
+          <div class="log-entry-name">${e.desc}</div>
+          <div class="log-entry-meta">${new Date(e.date).toLocaleDateString('en-PH', {month:'short',day:'numeric',year:'numeric'})} · <span class="chip ${e.type}">${e.type}</span></div>
+        </div>
+      </div>
+      <div class="log-entry-right">
+        <div class="log-entry-amount ${e.type}">${e.type === 'income' ? '+' : '-'}${fmt(e.amount)}</div>
+        <button class="btn-delete" onclick="deleteEntry(${e.id})">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── RENDER STATS ──────────────────────────────────────────────────────────────
+function renderStats() {
+  const totalIncome  = entries.filter(e => e.type === 'income').reduce((s,e) => s + e.amount, 0);
+  const totalExpense = entries.filter(e => e.type === 'expense').reduce((s,e) => s + e.amount, 0);
+  const balance      = STARTING_BALANCE + totalIncome - totalExpense;
+  const toTarget     = Math.max(0, TARGET - balance);
+  const pct          = Math.min(100, Math.round((balance / TARGET) * 100));
+
+  document.getElementById('stat-balance').textContent   = fmt(balance);
+  document.getElementById('stat-income').textContent    = fmt(totalIncome);
+  document.getElementById('stat-expense').textContent   = fmt(totalExpense);
+  document.getElementById('stat-to-target').textContent = fmt(toTarget);
+  document.getElementById('progress-pct').textContent   = pct + '%';
+  document.getElementById('progress-fill').style.width  = pct + '%';
+
+  const balSub = document.getElementById('stat-balance-sub');
+  if (balance >= TARGET) { balSub.textContent = '🎉 Target reached!'; balSub.className = 'stat-card-sub good'; }
+  else { balSub.textContent = `${fmt(toTarget)} to go`; balSub.className = 'stat-card-sub warn'; }
+
+  const targetSub = document.getElementById('stat-target-sub');
+  if (toTarget === 0) { targetSub.textContent = '🎉 Reached!'; targetSub.className = 'stat-card-sub good'; }
+  else { targetSub.textContent = '₱200K target'; targetSub.className = 'stat-card-sub warn'; }
+
+  const cnt = entries.length;
+  document.getElementById('entry-count').textContent   = cnt + (cnt === 1 ? ' entry' : ' entries');
+  document.getElementById('entry-count-2').textContent = cnt + (cnt === 1 ? ' entry' : ' entries');
+}
+
+// ── RENDER PAYCHECKS ──────────────────────────────────────────────────────────
+function renderPaychecks() {
+  let running = STARTING_BALANCE;
+  const tbody = document.getElementById('paycheck-tbody');
+  tbody.innerHTML = PAYCHECKS.map((p, i) => {
+    const saved = p.net - BUFFER;
+    running += saved;
+    const bg = i % 2 === 0 ? '#FAFAFE' : '#FFFFFF';
+    return `<tr style="background:${bg}">
+      <td>
+        <div class="period-cell">
+          <div class="period-dot" style="background:${p.color}"></div>
+          <div>
+            <div class="period-name">${p.label} Paycheck</div>
+            <div class="period-type">${p.type === '15th' ? '🟢 Strong cycle' : '🟡 Regular cycle'}</div>
+          </div>
+        </div>
+      </td>
+      <td class="amount-green">${fmt(p.net)}</td>
+      <td class="amount-red">–${fmt(BUFFER)}</td>
+      <td class="amount-blue">${fmt(saved)}</td>
+      <td class="amount-teal" style="font-weight:700">${fmt(running)}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── RENDER ADB ────────────────────────────────────────────────────────────────
+function renderADB() {
+  const maxADB = Math.max(...ADB_DATA.map(d => d.adb));
+  document.getElementById('adb-grid').innerHTML = ADB_DATA.map(d => `
+    <div class="adb-card ${d.tier}">
+      <div class="adb-month">${d.month}</div>
+      <div class="adb-value">${fmt(d.adb)}</div>
+      <div class="adb-bar-wrap"><div class="adb-bar" style="width:${Math.round(d.adb/maxADB*100)}%"></div></div>
+    </div>
+  `).join('');
+
+  document.getElementById('adb-tbody').innerHTML = ADB_DATA.map((d, i) => {
+    const bg = i % 2 === 0 ? '#FAFAFE' : '#FFFFFF';
+    return `<tr style="background:${bg}">
+      <td><strong>${d.month} 2026</strong></td>
+      <td class="amount-blue" style="text-align:right">${fmt(d.open)}</td>
+      <td class="amount-teal" style="text-align:right">${fmt(d.close)}</td>
+      <td style="text-align:right;font-family:'Outfit',sans-serif;font-weight:700;color:${ADB_COLORS[d.tier]}">${fmt(d.adb)}</td>
+      <td style="text-align:right">${ADB_LABELS[d.tier]}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── RENDER ALL ────────────────────────────────────────────────────────────────
+function renderAll() {
+  renderStats();
+  renderEntryList('recent-entries-list', 5);
+  renderEntryList('all-entries-list', null);
+  renderPaychecks();
+  renderADB();
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+document.getElementById('entry-date').valueAsDate = new Date();
+renderAll();
+</script>
+</body>
+</html>
